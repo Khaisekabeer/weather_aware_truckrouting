@@ -14,7 +14,7 @@ from trips.services.trip_planner import plan_trip
 
 class TripPlanView(APIView):
     def post(self, request):
-        serializer = TripRequestSerializer(data=request.data)
+        serializer = TripRequestSerializer(data=request.data)                                                                       
         serializer.is_valid(raise_exception=True)
 
         try:
