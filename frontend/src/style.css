@@ -1,114 +1,503 @@
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #222;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #e9edf2;
+  color: #111827;
 }
 
+/* Shared light liquid-glass surface */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Full-screen map container */
 .app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.map-wrap,
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+/* 1. Top-left: compact trip planner panel */
+.planner-panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 296px;
+  max-height: calc(100vh - 90px);
+  z-index: 20;
+  border-radius: 18px;
   padding: 16px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.trip-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  align-items: end;
-  margin-bottom: 16px;
-}
-
-.trip-form label {
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
+  gap: 12px;
 }
 
-.error {
-  color: #c62828;
-  font-size: 13px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.map {
-  height: 500px;
-  width: 100%;
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+  flex-shrink: 0;
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 16px;
-  margin-top: 12px;
+.header h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
-@media (max-width: 800px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
+.header p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #64748b;
 }
 
-.route-cards {
+/* Trip form */
+.trip-form {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
+.trip-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.trip-form input {
+  padding: 8px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #0f172a;
+  font-size: 13px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.trip-form input:focus {
+  outline: none;
+  border-color: #059669;
+  background: #ffffff;
+}
+
+.trip-form button {
+  margin-top: 4px;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.trip-form button:hover:not(:disabled) {
+  background: #047857;
+}
+
+.trip-form button:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.trip-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.error {
+  margin: 0;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 2. Top-center: 3 standalone floating route cards */
+.routes-bar {
+  position: absolute;
+  top: 16px;
+  left: 328px;
+  right: 376px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.route-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(165px, 196px));
+  gap: 10px;
+  pointer-events: auto;
+}
+
 .route-card {
   text-align: left;
-  padding: 10px;
-  border: 2px solid #ddd;
-  border-radius: 6px;
-  background: #fff;
+  padding: 10px 13px;
+  border-radius: 14px;
+  color: #0f172a;
   cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.route-card:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.88);
 }
 
 .route-card.selected {
-  border-color: #1565c0;
+  border-color: #059669;
+  background: rgba(236, 253, 245, 0.88);
+  box-shadow:
+    0 0 0 2px rgba(5, 150, 105, 0.2),
+    0 10px 26px rgba(15, 23, 42, 0.12);
+}
+
+.route-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.route-card-main {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.route-card-meta {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #64748b;
 }
 
 .badge {
-  margin-left: 8px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #1565c0;
-  color: #fff;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* 3. Top-right: 2D/3D view toggle + zoom buttons */
+.map-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-toggle,
+.zoom-controls {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.view-toggle button,
+.zoom-controls button {
+  border: none;
+  background: transparent;
+  color: #334155;
   font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.view-toggle button:hover,
+.zoom-controls button:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.view-toggle button.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.zoom-controls button {
+  padding: 6px 10px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* 4. Right side pane: auto-height collapsible ETA & checkpoints */
+.eta-panel {
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  width: 344px;
+  max-height: calc(100vh - 150px);
+  z-index: 20;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.eta-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.eta-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.eta-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.eta-sub {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.eta-toggle {
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(255, 255, 255, 0.7);
+  color: #334155;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eta-toggle:hover {
+  background: #ffffff;
+}
+
+.table-scroll {
+  margin-top: 10px;
+  overflow-y: auto;
+  max-height: calc(100vh - 235px);
 }
 
 .checkpoint-table {
   width: 100%;
-  margin-top: 12px;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.checkpoint-table th {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 11px;
+  vertical-align: bottom;
+}
+
+.checkpoint-table th span {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  color: #94a3b8;
 }
 
 .checkpoint-table th,
 .checkpoint-table td {
-  padding: 6px;
-  border-bottom: 1px solid #eee;
+  padding: 7px 4px;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.65);
   text-align: left;
+  white-space: nowrap;
 }
 
-.hour-slider {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 8px;
+.checkpoint-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
+.risk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* 5. Bottom-left: dedicated compact risk legend pill */
 .legend {
+  position: absolute;
+  bottom: 20px;
+  left: 16px;
+  z-index: 20;
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   list-style: none;
-  padding: 0;
-  font-size: 13px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .swatch {
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+/* 6. Bottom-center: thin single-row forecast timeline */
+.map-slider {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 740px));
+  min-width: 260px;
+  z-index: 20;
+  border-radius: 999px;
+  padding: 10px 18px;
+}
+
+.hour-slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.hour-label {
+  white-space: nowrap;
+}
+
+.hour-slider input {
+  flex: 1;
+  accent-color: #059669;
+  cursor: pointer;
+}
+
+.hour-value {
+  min-width: 42px;
+  text-align: right;
+  color: #059669;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean popup styling for MapLibre checkpoint markers */
+.map-popup {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #0f172a;
+}
+
+/* Responsive layout for smaller laptops, tablets, and phones */
+@media (max-width: 1180px) {
+  .app {
+    height: auto;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 20px;
+  }
+
+  .map-wrap {
+    position: relative;
+    height: 55vh;
+  }
+
+  .planner-panel,
+  .routes-bar,
+  .eta-panel,
+  .legend,
+  .map-slider {
+    position: static;
+    transform: none;
+    width: auto;
+    min-width: 0;
+    max-height: none;
+    margin: 0 12px;
+    pointer-events: auto;
+  }
+
+  .routes-bar {
+    display: block;
+  }
+
+  .route-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .legend,
+  .map-slider {
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 680px) {
+  .route-cards {
+    grid-template-columns: 1fr;
+  }
 }
