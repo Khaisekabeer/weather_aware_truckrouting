@@ -14,5 +14,7 @@ class TripRequestSerializer(serializers.Serializer):
 
     def validate(self, data):
         if data["origin"].lower() == data["destination"].lower():
-            raise serializers.ValidationError("Destination must be different from origin.")
+            raise serializers.ValidationError(
+                "Destination must be different from origin."
+            )
         return data

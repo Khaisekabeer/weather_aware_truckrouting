@@ -15,5 +15,5 @@ def arrival_time(departure, miles):
 
 def forecast_index(arrival, forecast_start):
     # Position of the forecast hour nearest to arrival, kept inside 0..FORECAST_HOURS
-    hours =(arrival - forecast_start) / timedelta(hours=1)
+    hours = (arrival - forecast_start) / timedelta(hours=1)
     return min(max(round(hours), 0), FORECAST_HOURS)

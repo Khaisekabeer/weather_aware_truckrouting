@@ -48,13 +48,25 @@ export default function TripForm({ onSubmit, disabled }) {
     <form className="trip-form" onSubmit={handleSubmit} noValidate>
       <label>
         Origin
-        <input name="origin" value={form.origin} onChange={handleChange} disabled={disabled} />
+        <input
+          name="origin"
+          placeholder="e.g. Denver, CO"
+          value={form.origin}
+          onChange={handleChange}
+          disabled={disabled}
+        />
         {errors.origin && <span className="error">{errors.origin}</span>}
       </label>
 
       <label>
         Destination
-        <input name="destination" value={form.destination} onChange={handleChange} disabled={disabled} />
+        <input
+          name="destination"
+          placeholder="e.g. Boulder, CO"
+          value={form.destination}
+          onChange={handleChange}
+          disabled={disabled}
+        />
         {errors.destination && <span className="error">{errors.destination}</span>}
       </label>
 
@@ -75,6 +87,7 @@ export default function TripForm({ onSubmit, disabled }) {
         <input
           type="number"
           min="1"
+          placeholder="e.g. 35000"
           name="loadWeight"
           value={form.loadWeight}
           onChange={handleChange}
@@ -84,7 +97,7 @@ export default function TripForm({ onSubmit, disabled }) {
       </label>
 
       <button type="submit" disabled={disabled}>
-        Plan trip
+        {disabled ? 'Planning...' : 'Plan Trip'}
       </button>
     </form>
   )

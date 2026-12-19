@@ -1,8 +1,10 @@
-
 """Plan a trip by finding routes, checking weather and comparing risks."""
+
+from bisect import bisect_left
 from datetime import timedelta, timezone
+
 from trips.constants import DEFAULT_CHECKPOINT_INTERVAL_MILES
-from trips.services import geometry, metrics,risk, timing
+from trips.services import geometry, metrics, risk, timing
 from trips.services.geocoding import geocode_place
 from trips.services.routing import fetch_alternative_routes
 from trips.services.weather import fetch_hourly_weather
@@ -35,20 +37,14 @@ def plan_trip(trip):
     for route in routes:
         all_points.extend(route["points"])
 
-    forecasts = iter(
-        fetch_hourly_weather(all_points, forecast_start)
-    )
+    forecasts = iter(fetch_hourly_weather(all_points, forecast_start))
 
     results = []
 
     # Process each route using its corresponding weather forecasts.
     for number, route in enumerate(routes, start=1):
-
         # Get one forecast for each checkpoint on this route.
-        route_forecasts = [
-            next(forecasts)
-            for _ in route["points"]
-        ]
+        route_forecasts = [next(forecasts) for _ in route["points"]]
 
         # Calculate the risk and summary for this route.
         route_result = _build_route(
@@ -85,23 +81,30 @@ def _sample_route(points):
 
     # Find the coordinates at each checkpoint.
     checkpoint_points = [
-        geometry.point_at_mile(points, totals, mile)
-        for mile in checkpoint_miles
+        geometry.point_at_mile(points, totals, mile) for mile in checkpoint_miles
     ]
-
+    # the point number on the road where each check point sits
+    checkpoint_indexes = [
+        min(bisect_left(totals, mile), len(points) - 1) for mile in checkpoint_miles
+    ]
     return {
         "geometry": points,
         "length": route_length,
         "miles": checkpoint_miles,
         "points": checkpoint_points,
+        "indexes": checkpoint_indexes,
     }
+
+
 def _build_route(number, route, forecasts, departure, forecast_start, load_lb):
     # Every checkpoint on this route shares the origin's time zone (e.g. UTC-7 for Denver).
     zone = timezone(timedelta(seconds=forecasts[0]["utc_offset_seconds"]))
     checkpoints = []
     levels = []
 
-    for mile, (lat, lon), forecast in zip(route["miles"], route["points"], forecasts):
+    for mile, (lat, lon), index, forecast in zip(
+        route["miles"], route["points"], route["indexes"], forecasts
+    ):
         # When does the truck reach this checkpoint, and what is the weather then?
         arrival = timing.arrival_time(departure, mile)
         weather = forecast["hours"][timing.forecast_index(arrival, forecast_start)]
@@ -109,19 +112,26 @@ def _build_route(number, route, forecasts, departure, forecast_start, load_lb):
         level = risk.risk_level(weather, load_lb)
         levels.append(level)
 
-        checkpoints.append({
-            "distance_miles": round(mile, 2),
-            "lat": lat,
-            "lon": lon,
-            "eta": arrival.replace(tzinfo=zone).isoformat(timespec="minutes"),
-            **weather,
-            "level": level.name,
-            # One level per forecast hour, for the 0-48 h slider on the map.
-            "hourly_levels": [risk.risk_level(hour, load_lb).name for hour in forecast["hours"]],
-        })
+        checkpoints.append(
+            {
+                "distance_miles": round(mile, 2),
+                "lat": lat,
+                "lon": lon,
+                "eta": arrival.replace(tzinfo=zone).isoformat(timespec="minutes"),
+                **weather,
+                "level": level.name,
+                "geometry_index": index,
+                # One level per forecast hour, for the 0-48 h slider on the map.
+                "hourly_levels": [
+                    risk.risk_level(hour, load_lb).name for hour in forecast["hours"]
+                ],
+            }
+        )
 
     route_miles = route["length"]
-    summary = metrics.summarize(levels, metrics.segment_miles(route["miles"], route_miles))
+    summary = metrics.summarize(
+        levels, metrics.segment_miles(route["miles"], route_miles)
+    )
 
     return {
         "id": number,

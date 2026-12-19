@@ -1,7 +1,7 @@
 export default function HourSlider({ value, onChange }) {
   return (
     <label className="hour-slider">
-      Forecast hour: +{value} h
+      <span className="hour-label">Forecast</span>
       <input
         type="range"
         min="0"
@@ -10,6 +10,7 @@ export default function HourSlider({ value, onChange }) {
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       />
+      <strong className="hour-value">+{value} h</strong>
     </label>
   )
 }
