@@ -29,7 +29,6 @@ export default function App() {
         onSelectRoute={setSelectedRouteId}
       />
 
-      {/* 1. Top-left: compact liquid-glass trip planner */}
       <aside className="planner-panel glass">
         <header className="header">
           <div className="brand">
@@ -48,7 +47,6 @@ export default function App() {
         )}
       </aside>
 
-      {/* 2. Top-center: 3 standalone liquid-glass route pills */}
       {data && (
         <section className="routes-bar" aria-label="Route recommendations">
           <RouteCards
@@ -60,14 +58,12 @@ export default function App() {
         </section>
       )}
 
-      {/* 3. Right side: auto-height collapsible ETA & checkpoint weather pane */}
       {activeRoute && (
         <aside className="eta-panel glass">
           <CheckpointTable route={activeRoute} />
         </aside>
       )}
 
-      {/* 4. Bottom-left: dedicated risk legend pill */}
       {data && (
         <ul className="legend glass" aria-label="Weather risk levels">
           {LEVEL_ORDER.map((level) => (
@@ -79,7 +75,6 @@ export default function App() {
         </ul>
       )}
 
-      {/* 5. Bottom-center: thin single-row 0-48h forecast timeline */}
       {data && (
         <div className="map-slider glass">
           <HourSlider value={selectedHour} onChange={setSelectedHour} />

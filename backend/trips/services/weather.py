@@ -1,5 +1,3 @@
-"""Fetch hourly weather forecasts for route checkpoints."""
-
 from datetime import timedelta
 
 import requests
@@ -11,8 +9,6 @@ OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 
 def fetch_hourly_weather(points, start):
-    """Fetch weather forecasts for all route points."""
-
     end = start + timedelta(hours=FORECAST_HOURS)
 
     latitudes = [f"{lat:.4f}" for lat, lon in points]
@@ -41,13 +37,12 @@ def fetch_hourly_weather(points, start):
     except (requests.RequestException, ValueError) as error:
         raise WeatherUnavailableError("Unable to fetch weather forecasts.") from error
 
-    # Convert a single location response into a list.
+    # Open-Meteo returns a dict for one point and a list for many.
     if isinstance(data, dict):
         locations = [data]
     else:
         locations = data
 
-    # Basic validation.
     if not isinstance(locations, list) or len(locations) != len(points):
         raise WeatherUnavailableError("Weather service returned unexpected data.")
 

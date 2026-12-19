@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import { FALLBACK_COLOR, LEVEL_COLORS } from '../constants'
 
-// Free OpenFreeMap Liberty vector style (no API key, includes 3D buildings).
+// OpenFreeMap needs no API key, and this style includes 3D buildings.
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 const EMPTY_COLLECTION = { type: 'FeatureCollection', features: [] }
 
@@ -121,7 +121,6 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
     onSelectRef.current = onSelectRoute
   }, [onSelectRoute])
 
-  // Initialize MapLibre map once on mount.
   useEffect(() => {
     const map = new maplibregl.Map({
       container: containerRef.current,
@@ -138,7 +137,6 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
       map.addSource('selected-pieces', { type: 'geojson', data: EMPTY_COLLECTION })
       map.addSource('checkpoints', { type: 'geojson', data: EMPTY_COLLECTION })
 
-      // Clickable grey lines for non-selected routes.
       map.addLayer({
         id: 'unselected-routes-layer',
         type: 'line',
@@ -147,7 +145,6 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
         paint: { 'line-color': '#94a3b8', 'line-width': 5, 'line-opacity': 0.7 },
       })
 
-      // Soft wide weather corridor heatmap band.
       map.addLayer({
         id: 'corridor-glow',
         type: 'line',
@@ -161,7 +158,6 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
         },
       })
 
-      // Solid colored road line on top of the corridor band.
       map.addLayer({
         id: 'selected-road',
         type: 'line',
@@ -170,7 +166,6 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
         paint: { 'line-color': ['get', 'color'], 'line-width': 5, 'line-opacity': 1 },
       })
 
-      // Checkpoint markers colored by the forecast hour risk level.
       map.addLayer({
         id: 'checkpoints-layer',
         type: 'circle',
@@ -235,7 +230,6 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
     }
   }, [])
 
-  // Update route colors & checkpoints smoothly when route or hour changes.
   useEffect(() => {
     latestDataRef.current = { routes, selectedRouteId, selectedHour }
     if (mapRef.current && readyRef.current) {
@@ -243,7 +237,7 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
     }
   }, [routes, selectedRouteId, selectedHour])
 
-  // Reframe the camera only when a new trip's routes arrive.
+  // Only reframe the camera when a new trip arrives, not when the hour changes.
   useEffect(() => {
     if (mapRef.current && readyRef.current && routes.length > 0) {
       fitRoutes(mapRef.current, routes)
@@ -263,7 +257,6 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
     <div className="map-wrap">
       <div ref={containerRef} className="map" />
 
-      {/* Top-right liquid-glass map controls: 2D/3D toggle + zoom */}
       <div className="map-controls">
         <div className="view-toggle glass" role="group" aria-label="Map view mode">
           <button
