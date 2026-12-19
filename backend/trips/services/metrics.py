@@ -1,12 +1,8 @@
-# Calculate route summaries and recommend the best route.
-
 from trips.services.risk import RiskLevel
 
 
 def segment_miles(checkpoint_miles, route_miles):
-    # Each checkpoint represents the road up to the next checkpoint.
-    # For the last checkpoint, use the end of the route.
-
+    # Each checkpoint covers the road up to the next one (or the route's end).
     distances = []
 
     for i in range(len(checkpoint_miles)):
@@ -24,9 +20,6 @@ def segment_miles(checkpoint_miles, route_miles):
 
 
 def summarize(levels, miles):
-    # Work out how many miles have high or severe weather risk.
-    # Also calculate the average risk across the whole route.
-
     total_miles = sum(miles)
 
     severe_miles = 0
@@ -34,14 +27,13 @@ def summarize(levels, miles):
     weighted_risk = 0
 
     for level, distance in zip(levels, miles):
-        # Severe and no-travel sections are both counted here.
+        # No Travel counts as severe too.
         if level >= RiskLevel.SEVERE:
             severe_miles += distance
 
         if level == RiskLevel.HIGH:
             high_miles += distance
 
-        # Longer sections should have a bigger effect on the average.
         weighted_risk += level * distance
 
     average_risk = 0
@@ -57,9 +49,7 @@ def summarize(levels, miles):
 
 
 def ranking_key(route):
-    # Compare routes by safety first.
-    # Travel time is only considered if the risk scores are tied.
-
+    # Safety first; travel time only breaks ties.
     return (
         route["severe_miles"],
         route["high_miles"],
@@ -69,11 +59,9 @@ def ranking_key(route):
 
 
 def recommended_route_id(routes):
-    # There is nothing to recommend if no routes were found.
     if not routes:
         raise ValueError("No routes available for recommendation.")
 
-    # Pick the route with the lowest ranking values.
     best_route = min(routes, key=ranking_key)
 
     return best_route["id"]

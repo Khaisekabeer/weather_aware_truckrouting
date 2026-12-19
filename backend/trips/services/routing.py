@@ -1,5 +1,3 @@
-"""Fetch alternative truck routes from OpenRouteService."""
-
 import os
 
 import requests
@@ -21,7 +19,6 @@ ROUTES_NEEDED = 3
 
 
 def _post(body):
-    # Send a routing request using our API key.
     api_key = os.environ.get("ORS_API_KEY")
 
     if not api_key:
@@ -42,7 +39,6 @@ def _post(body):
 
 
 def _features(data):
-    # Get the available routes from the API response.
     try:
         return data["features"]
     except (KeyError, TypeError) as error:
@@ -50,7 +46,6 @@ def _features(data):
 
 
 def _points(feature):
-    # Convert (longitude, latitude) into (latitude, longitude).
     try:
         return [(lat, lon) for lon, lat in feature["geometry"]["coordinates"]]
     except (KeyError, TypeError, ValueError) as error:
@@ -64,7 +59,7 @@ def fetch_alternative_routes(origin, destination):
         [destination[1], destination[0]],
     ]
 
-    # Check the trip distance before requesting alternative routes.
+    # ORS rejects alternative routes for long trips, so check the distance first.
     data = _post({"coordinates": coordinates})
     features = _features(data)
 
@@ -81,7 +76,6 @@ def fetch_alternative_routes(origin, destination):
             f"Maximum supported distance is {MAX_ALTERNATIVE_ROUTE_KM} km."
         )
 
-    # Request three alternative routes.
     data = _post(
         {
             "coordinates": coordinates,
@@ -94,5 +88,4 @@ def fetch_alternative_routes(origin, destination):
     if len(features) < ROUTES_NEEDED:
         raise TooFewRoutesError(f"Only {len(features)} routes were returned.")
 
-    # Return the routes as latitude-longitude coordinate lists.
     return [_points(feature) for feature in features[:ROUTES_NEEDED]]

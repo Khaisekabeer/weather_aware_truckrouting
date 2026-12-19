@@ -1,5 +1,3 @@
-"""Convert a place name into latitude and longitude."""
-
 import os
 
 import requests
@@ -11,8 +9,6 @@ NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
 
 def geocode_place(name: str) -> tuple[float, float]:
-    """Find the coordinates of a place."""
-
     user_agent = os.getenv("NOMINATIM_USER_AGENT")
 
     if not user_agent:

@@ -1,5 +1,3 @@
-"""Plan a trip by finding routes, checking weather and comparing risks."""
-
 from bisect import bisect_left
 from datetime import timedelta, timezone
 
@@ -11,17 +9,15 @@ from trips.services.weather import fetch_hourly_weather
 
 
 def plan_trip(trip):
-    # Convert the origin and destination into coordinates.
     origin = geocode_place(trip["origin"])
     destination = geocode_place(trip["destination"])
 
-    # Find alternative routes and prepare their weather checkpoints.
     routes = []
 
     for points in fetch_alternative_routes(origin, destination):
         routes.append(_sample_route(points))
 
-    # Keep the departure time as entered by the user.
+    # Departure is in the origin's local time, as the user typed it.
     departure = trip["departure_time"].replace(tzinfo=None)
 
     # Weather forecasts are hourly, so start from the beginning of the hour.
@@ -31,7 +27,7 @@ def plan_trip(trip):
         microsecond=0,
     )
 
-    # Collect checkpoints from all routes for one weather request.
+    # One weather request for the checkpoints of all routes.
     all_points = []
 
     for route in routes:
@@ -41,12 +37,9 @@ def plan_trip(trip):
 
     results = []
 
-    # Process each route using its corresponding weather forecasts.
     for number, route in enumerate(routes, start=1):
-        # Get one forecast for each checkpoint on this route.
         route_forecasts = [next(forecasts) for _ in route["points"]]
 
-        # Calculate the risk and summary for this route.
         route_result = _build_route(
             number,
             route,
@@ -58,7 +51,6 @@ def plan_trip(trip):
 
         results.append(route_result)
 
-    # Select the best route based on safety and travel time.
     recommended_id = metrics.recommended_route_id(results)
 
     return {
@@ -68,10 +60,8 @@ def plan_trip(trip):
 
 
 def _sample_route(points):
-    # Calculate the distance covered from the start of the route.
     totals = geometry.cumulative_miles(points)
 
-    # Create checkpoints at regular distance intervals.
     route_length = totals[-1]
 
     checkpoint_miles = geometry.checkpoint_miles(
@@ -79,11 +69,10 @@ def _sample_route(points):
         DEFAULT_CHECKPOINT_INTERVAL_MILES,
     )
 
-    # Find the coordinates at each checkpoint.
     checkpoint_points = [
         geometry.point_at_mile(points, totals, mile) for mile in checkpoint_miles
     ]
-    # the point number on the road where each check point sits
+    # Index of the road point where each checkpoint sits, used to colour map segments.
     checkpoint_indexes = [
         min(bisect_left(totals, mile), len(points) - 1) for mile in checkpoint_miles
     ]
@@ -105,7 +94,6 @@ def _build_route(number, route, forecasts, departure, forecast_start, load_lb):
     for mile, (lat, lon), index, forecast in zip(
         route["miles"], route["points"], route["indexes"], forecasts
     ):
-        # When does the truck reach this checkpoint, and what is the weather then?
         arrival = timing.arrival_time(departure, mile)
         weather = forecast["hours"][timing.forecast_index(arrival, forecast_start)]
 

@@ -9,7 +9,6 @@ body {
   color: #111827;
 }
 
-/* Shared light liquid-glass surface */
 .glass {
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(18px) saturate(160%);
@@ -20,7 +19,6 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-/* Full-screen map container */
 .app {
   position: relative;
   width: 100vw;
@@ -34,7 +32,6 @@ body {
   height: 100%;
 }
 
-/* 1. Top-left: compact trip planner panel */
 .planner-panel {
   position: absolute;
   top: 16px;
@@ -78,7 +75,6 @@ body {
   color: #64748b;
 }
 
-/* Trip form */
 .trip-form {
   display: flex;
   flex-direction: column;
@@ -149,7 +145,6 @@ body {
   font-weight: 500;
 }
 
-/* 2. Top-center: 3 standalone floating route cards */
 .routes-bar {
   position: absolute;
   top: 16px;
@@ -221,7 +216,6 @@ body {
   font-weight: 600;
 }
 
-/* 3. Top-right: 2D/3D view toggle + zoom buttons */
 .map-controls {
   position: absolute;
   top: 16px;
@@ -268,7 +262,6 @@ body {
   line-height: 1;
 }
 
-/* 4. Right side pane: auto-height collapsible ETA & checkpoints */
 .eta-panel {
   position: absolute;
   top: 66px;
@@ -372,7 +365,6 @@ body {
   color: #1e293b;
 }
 
-/* 5. Bottom-left: dedicated compact risk legend pill */
 .legend {
   position: absolute;
   bottom: 20px;
@@ -405,7 +397,6 @@ body {
   flex-shrink: 0;
 }
 
-/* 6. Bottom-center: thin single-row forecast timeline */
 .map-slider {
   position: absolute;
   bottom: 20px;
@@ -445,14 +436,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean popup styling for MapLibre checkpoint markers */
 .map-popup {
   font-size: 12px;
   line-height: 1.45;
   color: #0f172a;
 }
 
-/* Responsive layout for smaller laptops, tablets, and phones */
 @media (max-width: 1180px) {
   .app {
     height: auto;

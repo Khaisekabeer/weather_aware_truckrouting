@@ -1,5 +1,3 @@
-"""Fixed values from the project decisions. Change them here only."""
-
 TRUCK_SPEED_MPH = 50
 FORECAST_HOURS = 48
 CHECKPOINT_INTERVALS_MILES = (10, 25, 50)

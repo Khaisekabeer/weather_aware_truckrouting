@@ -1,5 +1,3 @@
-# Travel times at the fixed truck speed.
-
 from datetime import timedelta
 
 from trips.constants import FORECAST_HOURS, TRUCK_SPEED_MPH
@@ -14,6 +12,6 @@ def arrival_time(departure, miles):
 
 
 def forecast_index(arrival, forecast_start):
-    # Position of the forecast hour nearest to arrival, kept inside 0..FORECAST_HOURS
+    # Nearest forecast hour, kept inside 0..FORECAST_HOURS.
     hours = (arrival - forecast_start) / timedelta(hours=1)
     return min(max(round(hours), 0), FORECAST_HOURS)

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { planTrip } from '../api/tripApi'
 
-// Holds the result of one trip request.
 // If a newer request starts before an older one finishes, the older result is ignored.
 export function usePlanTrip() {
   const [data, setData] = useState(null)
