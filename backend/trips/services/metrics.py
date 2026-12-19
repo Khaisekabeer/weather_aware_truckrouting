@@ -1,4 +1,3 @@
-
 # Calculate route summaries and recommend the best route.
 
 from trips.services.risk import RiskLevel
@@ -35,7 +34,6 @@ def summarize(levels, miles):
     weighted_risk = 0
 
     for level, distance in zip(levels, miles):
-
         # Severe and no-travel sections are both counted here.
         if level >= RiskLevel.SEVERE:
             severe_miles += distance

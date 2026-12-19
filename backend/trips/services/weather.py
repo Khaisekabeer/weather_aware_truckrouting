@@ -1,4 +1,3 @@
-
 """Fetch hourly weather forecasts for route checkpoints."""
 
 from datetime import timedelta
@@ -7,7 +6,6 @@ import requests
 
 from trips.constants import FORECAST_HOURS, WEATHER_TIMEOUT_SECONDS
 from trips.exceptions import WeatherUnavailableError
-
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
@@ -41,9 +39,7 @@ def fetch_hourly_weather(points, start):
         data = response.json()
 
     except (requests.RequestException, ValueError) as error:
-        raise WeatherUnavailableError(
-            "Unable to fetch weather forecasts."
-        ) from error
+        raise WeatherUnavailableError("Unable to fetch weather forecasts.") from error
 
     # Convert a single location response into a list.
     if isinstance(data, dict):
@@ -53,9 +49,7 @@ def fetch_hourly_weather(points, start):
 
     # Basic validation.
     if not isinstance(locations, list) or len(locations) != len(points):
-        raise WeatherUnavailableError(
-            "Weather service returned unexpected data."
-        )
+        raise WeatherUnavailableError("Weather service returned unexpected data.")
 
     forecasts = []
 
@@ -68,9 +62,7 @@ def fetch_hourly_weather(points, start):
             snow = hourly["snowfall"]
 
             if not (len(wind) == len(rain) == len(snow)):
-                raise WeatherUnavailableError(
-                    "Weather data has inconsistent lengths."
-                )
+                raise WeatherUnavailableError("Weather data has inconsistent lengths.")
 
             hours = []
 
@@ -80,16 +72,20 @@ def fetch_hourly_weather(points, start):
                         "Weather data contains missing values."
                     )
 
-                hours.append({
-                    "wind_mph": w,
-                    "rain_in_hr": r,
-                    "snow_in_hr": s,
-                })
+                hours.append(
+                    {
+                        "wind_mph": w,
+                        "rain_in_hr": r,
+                        "snow_in_hr": s,
+                    }
+                )
 
-            forecasts.append({
-                "utc_offset_seconds": location["utc_offset_seconds"],
-                "hours": hours,
-            })
+            forecasts.append(
+                {
+                    "utc_offset_seconds": location["utc_offset_seconds"],
+                    "hours": hours,
+                }
+            )
 
         except (KeyError, TypeError) as error:
             raise WeatherUnavailableError(

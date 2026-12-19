@@ -1,7 +1,7 @@
-
 """Convert a place name into latitude and longitude."""
 
 import os
+
 import requests
 
 from trips.constants import GEOCODING_TIMEOUT_SECONDS

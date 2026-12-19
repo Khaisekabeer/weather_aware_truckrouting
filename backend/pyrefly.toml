@@ -1,0 +1,2 @@
+search-path = ["."]
+python-interpreter-path = ".backendvenv/Scripts/python.exe"

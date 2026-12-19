@@ -10,7 +10,18 @@ function FitBounds({ positions }) {
   }, [map, positions])
   return null
 }
-
+function routePieces(route, selectedHour){
+  return route.checkpoints.map((checkpoint,i)=>{
+    const next = route.checkpoints[i + 1]
+    const start = checkpoint.geometry_index
+    const end = next ? next.geometry_index + 1 : route.geometry.length
+    return {
+      key: checkpoint.distance_miles,
+      positions: route.geometry.slice(start,end),
+      level: checkpoint.hourly_levels?.[selectedHour],
+    }
+  })
+}
 export default function MapView({ routes, selectedRouteId, selectedHour, onSelectRoute }) {
   // All route points, used to fit the map. Recomputed only when routes change.
   const positions = useMemo(() => routes.flatMap((route) => route.geometry), [routes])
@@ -27,16 +38,33 @@ export default function MapView({ routes, selectedRouteId, selectedHour, onSelec
         const selected = route.id === selectedRouteId
         return (
           <Fragment key={route.id}>
-            <Polyline
-              positions={route.geometry}
-              pathOptions={{
-                color: selected ? '#1565c0' : '#9e9e9e',
-                weight: selected ? 6 : 3,
-                opacity: selected ? 1 : 0.5,
-              }}
-              eventHandlers={{ click: () => onSelectRoute(route.id) }}
-            />
-
+            {!selected && (
+  <Polyline
+    positions={route.geometry}
+    pathOptions={{ color: '#9e9e9e', weight: 3, opacity: 0.5 }}
+    eventHandlers={{ click: () => onSelectRoute(route.id) }}
+  />
+)}
+           {selected &&
+  routePieces(route, selectedHour).map((piece) => {
+    const colour = LEVEL_COLORS[piece.level] ?? FALLBACK_COLOR
+    return (
+      <Fragment key={piece.key}>
+        {/* Wide, soft band: the corridor. It ignores clicks. */}
+        <Polyline
+          positions={piece.positions}
+          interactive={false}
+          pathOptions={{ color: colour, weight: 18, opacity: 0.35 }}
+        />
+        {/* Thin, solid line on top: the road. Clicking it selects the route. */}
+        <Polyline
+          positions={piece.positions}
+          pathOptions={{ color: colour, weight: 5, opacity: 1 }}
+          eventHandlers={{ click: () => onSelectRoute(route.id) }}
+        />
+      </Fragment>
+    )
+  })}
             {selected &&
               route.checkpoints.map((checkpoint) => {
                 const level = checkpoint.hourly_levels?.[selectedHour]
