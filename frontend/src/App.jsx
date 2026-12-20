@@ -1,16 +1,37 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import TripForm from './components/TripForm'
 import MapView from './components/MapView'
 import RouteCards from './components/RouteCards'
 import CheckpointTable from './components/CheckpointTable'
 import HourSlider from './components/HourSlider'
+import DocsPage from './components/DocsPage'
 import { usePlanTrip } from './hooks/usePlanTrip'
 import { LEVEL_COLORS, LEVEL_ORDER } from './constants'
 
+function isDocsPath() {
+  return window.location.pathname.replace(/\/+$/, '') === '/doc'
+}
+
 export default function App() {
+  const [showDocs, setShowDocs] = useState(isDocsPath)
   const { data, loading, error, run } = usePlanTrip()
   const [selectedRouteId, setSelectedRouteId] = useState(null)
   const [selectedHour, setSelectedHour] = useState(0)
+
+  useEffect(() => {
+    const handlePopState = () => setShowDocs(isDocsPath())
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  function openMap() {
+    window.history.pushState({}, '', '/')
+    setShowDocs(false)
+  }
+
+  if (showDocs) {
+    return <DocsPage onBack={openMap} />
+  }
 
   const routes = data?.routes ?? []
 

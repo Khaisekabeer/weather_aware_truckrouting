@@ -85,7 +85,7 @@ def fetch_alternative_routes(origin, destination):
 
     features = _features(data)
 
-    if len(features) < ROUTES_NEEDED:
-        raise TooFewRoutesError(f"Only {len(features)} routes were returned.")
+    if not features:
+        raise TooFewRoutesError("No truck routes were found.")
 
     return [_points(feature) for feature in features[:ROUTES_NEEDED]]

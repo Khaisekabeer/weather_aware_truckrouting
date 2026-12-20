@@ -8,7 +8,7 @@ Enter the starting point, destination, departure time and truck load. The applic
 ## Features
 
 - Find three alternative routes for a truck journey.
-- View all routes on an interactive map.
+- View all routes on an interactive 2D/3D map with a weather-risk corridor heatmap.
 - Check weather conditions at different points along each route.
 - See checkpoint details such as estimated arrival time, wind, rain, snowfall and risk level.
 - Compare routes using distance, travel time and weather risk.
@@ -32,6 +32,19 @@ The application takes the trip details and processes them through a few steps.
 6. **Risk calculation:** The forecast closest to the estimated arrival time is used to calculate the risk at each checkpoint.
 
 7. **Route recommendation:** The routes are compared based on their risk summaries, and the best-ranked route is recommended.
+
+```mermaid
+flowchart TD
+    A["Trip Request (Origin, Destination, Departure, Load)"] --> B["DRF Validation (400 on bad input)"]
+    B --> C["Nominatim Geocoding"]
+    C --> D["OpenRouteService HGV"]
+    D -->|"> 100 km or < 3 routes"| E["HTTP 422"]
+    D -->|"3 alternative routes"| F["25-mile Haversine Checkpoints & 50 mph ETA"]
+    F --> G["Single Batched Open-Meteo Forecast (49 h)"]
+    G --> H["Risk Engine: max(Wind, Rain, Snow, Load)"]
+    H --> I["Safety-First Ranking (Severe -> High -> Avg -> Time)"]
+    I --> J["MapLibre GL 2D/3D UI + 0-48 h Slider"]
+```
 
 ## Weather Risk Levels
 
@@ -92,7 +105,7 @@ These are working assumptions for this project. The risk thresholds and fixed-sp
 | Django REST Framework | API development |
 | React | Frontend |
 | Vite | Frontend development |
-| Leaflet | Interactive maps |
+| MapLibre GL & OpenFreeMap | Interactive 2D/3D vector maps |
 | OpenStreetMap Nominatim | Location search |
 | OpenRouteService | Truck route generation |
 | Open-Meteo | Weather forecasts |
@@ -156,14 +169,22 @@ Create a `.env` file inside the backend directory:
 ```env
 ORS_API_KEY=your_openrouteservice_key
 NOMINATIM_USER_AGENT=YourAppName/1.0
+DJANGO_SECRET_KEY=your_django_secret_key
+DJANGO_DEBUG=True
 ```
 
-You can get an API key from [OpenRouteService](https://openrouteservice.org/dev/#/signup).
+See `backend/.env.example` for all supported environment variables. You can get an API key from [OpenRouteService](https://openrouteservice.org/dev/#/signup).
 
 Start the backend:
 
 ```bash
 python manage.py runserver
+```
+
+Run backend unit tests:
+
+```bash
+python manage.py test
 ```
 
 The API will be available at:
