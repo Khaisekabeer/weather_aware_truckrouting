@@ -49,10 +49,7 @@ export default function DocsPage({ onBack }) {
       <div className="docs-container">
         <header className="docs-topbar glass">
           <div>
-            <div className="brand">
-              <span className="brand-dot" />
-              <h1>Weather-Aware Truck Routing &middot; Documentation</h1>
-            </div>
+            <h1>Weather-Aware Truck Routing &middot; Documentation</h1>
             <p className="docs-subtitle">
               Architecture, weather risk model, ranking rules, and API reference
             </p>
