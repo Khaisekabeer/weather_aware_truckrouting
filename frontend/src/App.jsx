@@ -52,10 +52,7 @@ export default function App() {
 
       <aside className="planner-panel glass">
         <header className="header">
-          <div className="brand">
-            <span className="brand-dot" />
-            <h1>Truck Route Weather</h1>
-          </div>
+          <h1>Truck Route Weather</h1>
           <p>Compare 3 truck routes by corridor weather risk</p>
         </header>
 
