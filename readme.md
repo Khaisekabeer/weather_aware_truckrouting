@@ -4,12 +4,6 @@ A web application that helps truck drivers compare routes based on weather condi
 
 Enter the starting point, destination, departure time and truck load. The application finds three possible truck routes, checks the weather along each route and recommends the one with the lowest weather-related risk.
 
-## Project Links
-
-- Live app: https://weather-aware-truckrouting-fntu.vercel.app
-- Documentation page: https://weather-aware-truckrouting-fntu.vercel.app/doc
-- Backend API: https://weather-aware-truckrouting.vercel.app/api/plan/
-- Demo video: <Loom link>
 
 ## Features
 
